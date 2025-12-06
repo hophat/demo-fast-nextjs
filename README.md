@@ -1,74 +1,68 @@
-# Equipment Management Test
+# Hệ thống Quản lý Thiết bị
 
-This repository contains a sample Equipment Management system with a FastAPI backend, a Next.js frontend, and PostgreSQL. The stack is containerised via Docker Compose.
+Dự án mẫu hệ thống quản lý thiết bị với FastAPI backend, Next.js frontend và PostgreSQL database. Toàn bộ stack được containerized bằng Docker Compose.
 
-## Requirements
+## Yêu cầu hệ thống
 
-- Docker + Docker Compose
+- Docker
+- Docker Compose
 
-## Running with Docker
+## Cách chạy dự án
+
+### 1. Clone repository
+
+```bash
+git clone <repository-url>
+cd test-demo-pv
+```
+
+### 2. Chạy với Docker (Khuyến nghị)
 
 ```bash
 docker compose up --build
 ```
 
-Services exposed:
+Lệnh này sẽ:
+- Build và khởi động tất cả services (PostgreSQL, Backend, Frontend)
+- Tự động tạo database và chạy migrations
+- Khởi động ứng dụng
 
-- Backend API: http://localhost:8000 (FastAPI, interactive docs at `/docs`)
-- Frontend: http://localhost:3000 (Next.js App Router)
-- PostgreSQL: localhost:5432 (user `postgres`, password `postgres`, db `equipment_db`)
+### 3. Truy cập ứng dụng
 
-The backend container waits for PostgreSQL, applies Alembic migrations automatically, then starts Uvicorn. The frontend consumes the backend via environment variables set in `docker-compose.yml`.
+- **Frontend**: http://localhost:3000 (Giao diện quản lý thiết bị)
+- **Backend API**: http://localhost:8000 (API docs tại `/docs`)
+- **Database**: localhost:5432 (user: `postgres`, password: `postgres`, db: `equipment_db`)
 
-## API Endpoints
+## Tính năng chính
 
-| Method | Path | Description |
+### API Endpoints
+
+| Phương thức | Đường dẫn | Mô tả |
 | --- | --- | --- |
-| GET | `/equipment/` | List equipment |
-| GET | `/equipment/{id}` | Retrieve one item |
-| POST | `/equipment/` | Create equipment |
-| PUT | `/equipment/{id}` | Update equipment |
-| DELETE | `/equipment/{id}` | Delete equipment |
+| GET | `/equipment/` | Lấy danh sách thiết bị |
+| GET | `/equipment/{id}` | Lấy thông tin 1 thiết bị |
+| POST | `/equipment/` | Tạo thiết bị mới |
+| PUT | `/equipment/{id}` | Cập nhật thiết bị |
+| DELETE | `/equipment/{id}` | Xóa thiết bị |
 
-Health check: `GET /health`
+### Giao diện Frontend
 
-## Frontend Pages
+- `/equipment` - Danh sách thiết bị với chức năng sửa/xóa
+- `/equipment/new` - Form tạo thiết bị mới
+- `/equipment/[id]/edit` - Form chỉnh sửa thiết bị
 
-- `/equipment` &mdash; shows a table of equipment with edit/delete actions
-- `/equipment/new` &mdash; create form
-- `/equipment/[id]/edit` &mdash; update form
+## Phát triển local (không dùng Docker)
 
-## Environment Variables
-
-Copy `backend/.env.example` to `backend/.env` when running locally without Docker. Default values target the Docker Compose network.
-
-Frontend uses:
-
-- `NEXT_PUBLIC_API_BASE_URL` (browser calls)
-- `INTERNAL_API_BASE_URL` (server actions)
-
-Both default to `http://localhost:8000` outside Docker.
-
-## Development Notes
-
-- Backend dependencies listed in `backend/requirements.txt`
-- Frontend dependencies defined in `frontend/package.json`
-- Alembic migration creating the `equipment` table lives in `backend/alembic/versions/20241206_01_create_equipment_table.py`
-
-Run migrations manually (local env):
+### Backend
 
 ```bash
 cd backend
+pip install -r requirements.txt
 alembic upgrade head
-```
-
-Run backend locally (after installing deps and setting env vars):
-
-```bash
 uvicorn app.main:app --reload
 ```
 
-Run frontend locally:
+### Frontend
 
 ```bash
 cd frontend
@@ -76,9 +70,18 @@ npm install
 npm run dev
 ```
 
-## Deliverables
+## Cấu trúc dự án
 
-- Source code (this repo)
-- Docker setup (`Dockerfile`s and `docker-compose.yml`)
-- README (this file)
-- Please add screenshots / demo video in your submission as requested.
+```
+├── backend/                 # FastAPI backend
+│   ├── app/                # Source code
+│   ├── alembic/            # Database migrations
+│   ├── requirements.txt    # Python dependencies
+│   └── Dockerfile         # Backend container
+├── frontend/               # Next.js frontend
+│   ├── app/               # App Router pages
+│   ├── components/        # React components
+│   ├── lib/              # Utilities
+│   ├── package.json      # Node dependencies
+│   └── Dockerfile        # Frontend container
+└── docker-compose.yml     # Docker services
